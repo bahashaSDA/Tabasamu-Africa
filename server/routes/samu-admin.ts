@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { sqlite, dataDir } from "../db.js";
+import { sqlite, backupDb } from "../db.js";
 import { EventEmitter } from "events";
 import { randomUUID } from "crypto";
 
@@ -567,23 +567,16 @@ adminRouter.delete("/media/:id", (req, res) => {
 });
 
 // DB backup endpoint
-adminRouter.post("/db/backup", (req, res) => {
+adminRouter.post("/db/backup", async (_req, res) => {
   try {
-    if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
-    const backupsDir = path.join(dataDir, "backups");
-    if (!fs.existsSync(backupsDir))
-      fs.mkdirSync(backupsDir, { recursive: true });
-    const src = path.join(dataDir, "db.sqlite");
-    const ts = Date.now();
-    const dst = path.join(backupsDir, `db-${ts}.sqlite`);
-    fs.copyFileSync(src, dst);
+    const file = await backupDb();
     emitter.emit("resource", {
       resource: "db",
       action: "backup",
-      file: `db-${ts}.sqlite`,
-      ts,
+      file,
+      ts: Date.now(),
     });
-    res.json({ ok: true, file: `db-${ts}.sqlite` });
+    res.json({ ok: true, file });
   } catch (err) {
     console.error("backup failed", err);
     res.status(500).json({ error: "backup failed" });

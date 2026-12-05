@@ -21,6 +21,7 @@
     "typecheck": "tsc"
   },
   "dependencies": {
+    "@vercel/blob": "^2.9.0",
     "@vitejs/plugin-react": "^5.0.0",
     "bcrypt": "^6.0.0",
     "better-sqlite3": "^12.2.0",

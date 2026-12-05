@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 
-export async function runMigrations(db: any) {
+export function runMigrations(db: any) {
   const migrationsDir = path.resolve(process.cwd(), "server/migrations");
   if (!fs.existsSync(migrationsDir)) return;
 
