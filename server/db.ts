@@ -1,8 +1,6 @@
 import path from "path";
 import fs from "fs";
-import { randomUUID } from "crypto";
 import Database from "better-sqlite3";
-import bcrypt from "bcrypt";
 import { get, head, put } from "@vercel/blob";
 import { runMigrations } from "./migrate.js";
 
@@ -25,32 +23,7 @@ export let sqlite: Database.Database;
 
 function prepare(db: Database.Database) {
   runMigrations(db);
-  seedDefaultAdmin(db);
   return db;
-}
-
-function seedDefaultAdmin(db: Database.Database) {
-  const DEFAULT_ADMIN = process.env.DEFAULT_ADMIN || "teamtabasamu";
-  const DEFAULT_PASS =
-    process.env.DEFAULT_ADMIN_PASS || "teamtabasamu908Q@2025";
-  try {
-    const row = db
-      .prepare("SELECT id FROM admins WHERE username = ?")
-      .get(DEFAULT_ADMIN);
-    if (!row) {
-      db.prepare(
-        "INSERT INTO admins (id, username, password_hash, created_at) VALUES (?, ?, ?, ?)",
-      ).run(
-        randomUUID(),
-        DEFAULT_ADMIN,
-        bcrypt.hashSync(DEFAULT_PASS, 10),
-        Date.now(),
-      );
-      console.log("Seeded default admin user", DEFAULT_ADMIN);
-    }
-  } catch (err) {
-    console.error("Failed to seed admin", err);
-  }
 }
 
 if (!useBlob) {
