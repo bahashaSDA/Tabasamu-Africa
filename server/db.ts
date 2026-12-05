@@ -1,16 +1,21 @@
 import path from "path";
+import fs from "fs";
+import { randomUUID } from "crypto";
 import Database from "better-sqlite3";
 
-// Initialize SQLite database file inside server/data
-const dataDir = path.resolve(process.cwd(), "server/data");
-import fs from "fs";
+// Initialize SQLite database file inside server/data.
+// On Vercel the deployment filesystem is read-only, so only /tmp is writable
+// (and it is temporary: data there is wiped whenever the function restarts).
+export const dataDir = process.env.VERCEL
+  ? "/tmp/data"
+  : path.resolve(process.cwd(), "server/data");
 if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
 
 const dbFile = path.join(dataDir, "db.sqlite");
 const sqlite = new Database(dbFile);
 
 // Run SQL migrations if present
-import { runMigrations } from "./migrate";
+import { runMigrations } from "./migrate.js";
 
 (async () => {
   try {
@@ -30,7 +35,7 @@ try {
     .prepare("SELECT id FROM admins WHERE username = ?")
     .get(DEFAULT_ADMIN);
   if (!row) {
-    const id = require("crypto").randomUUID();
+    const id = randomUUID();
     const hash = bcrypt.hashSync(DEFAULT_PASS, 10);
     sqlite
       .prepare(

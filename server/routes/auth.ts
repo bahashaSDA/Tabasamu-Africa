@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { sqlite } from "../db";
+import { sqlite } from "../db.js";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { randomUUID } from "crypto";

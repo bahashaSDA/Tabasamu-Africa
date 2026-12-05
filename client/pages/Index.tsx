@@ -22,7 +22,6 @@ import Footer from "@/components/Footer";
 import { cn } from "@/lib/utils";
 import { redirectToPayment, CAMPAIGN_SOURCES } from "@/lib/payment";
 import { recentBlogs } from "@shared/blog-data";
-import Carousel from "@/components/Carousel";
 
 /**
  * SectionReveal: simple reveal-on-scroll wrapper using IntersectionObserver.

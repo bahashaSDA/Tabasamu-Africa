@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { sqlite } from "../db";
+import { sqlite, dataDir } from "../db.js";
 import { EventEmitter } from "events";
 import { randomUUID } from "crypto";
 
@@ -493,7 +493,9 @@ adminRouter.get("/media/:id", (req, res) => {
 });
 
 // setup multer storage to public/uploads
-const uploadsDir = path.resolve(process.cwd(), "public", "uploads");
+const uploadsDir = process.env.VERCEL
+  ? "/tmp/uploads"
+  : path.resolve(process.cwd(), "public", "uploads");
 if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir, { recursive: true });
 const storage = multer.diskStorage({
   destination: (_req, _file, cb) => cb(null, uploadsDir),
@@ -507,10 +509,11 @@ const upload = multer({ storage });
 
 // file upload endpoint
 adminRouter.post("/media/upload", upload.single("file"), (req, res) => {
+  const file = (req as typeof req & { file?: { filename: string } }).file;
   try {
-    if (!req.file) return res.status(400).json({ error: "no file" });
-    const url = `/uploads/${req.file.filename}`;
-    res.json({ ok: true, url, filename: req.file.filename });
+    if (!file) return res.status(400).json({ error: "no file" });
+    const url = `/uploads/${file.filename}`;
+    res.json({ ok: true, url, filename: file.filename });
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: "upload failed" });
@@ -566,9 +569,6 @@ adminRouter.delete("/media/:id", (req, res) => {
 // DB backup endpoint
 adminRouter.post("/db/backup", (req, res) => {
   try {
-    const fs = require("fs");
-    const path = require("path");
-    const dataDir = path.resolve(process.cwd(), "server/data");
     if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
     const backupsDir = path.join(dataDir, "backups");
     if (!fs.existsSync(backupsDir))

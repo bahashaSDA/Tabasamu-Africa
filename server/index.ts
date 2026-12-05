@@ -1,9 +1,9 @@
 import "dotenv/config";
 import express from "express";
 import cors from "cors";
-import { handleDemo } from "./routes/demo";
-import { adminRouter } from "./routes/samu-admin";
-import authRouter, { requireAuth } from "./routes/auth";
+import { handleDemo } from "./routes/demo.js";
+import { adminRouter } from "./routes/samu-admin.js";
+import authRouter, { requireAuth } from "./routes/auth.js";
 
 export function createServer() {
   const app = express();
