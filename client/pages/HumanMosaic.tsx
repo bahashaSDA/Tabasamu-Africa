@@ -3,6 +3,7 @@ import { ArrowRight, Eye, Target, Puzzle } from "lucide-react";
 import Footer from "@/components/Footer";
 import AnimatedSection from "@/components/AnimatedSection";
 import HumanMosaicHero from "@/components/HumanMosaicHero";
+import { EmergeGrid, FeatureCard } from "@/components/FeatureCard";
 
 const themes = [
   "Mental health",
@@ -18,19 +19,19 @@ const pillars = [
     icon: Eye,
     title: "Our Vision",
     text: "To build a society where every human story is valued, every voice matters, and everyone has a sense of purpose, dignity and belonging.",
-    accent: "bg-[#2d5a1b]",
+    accent: "green" as const,
   },
   {
     icon: Target,
     title: "Our Mission",
     text: "To create inclusive spaces for authentic storytelling, meaningful conversations and collective learning that inspire personal growth, strengthen human connections and drive positive change.",
-    accent: "bg-[#c53030]",
+    accent: "red" as const,
   },
   {
     icon: Puzzle,
     title: "Our Philosophy",
     text: "We believe our differences make humanity richer. Like pieces of a mosaic, every individual contributes something unique to the bigger picture.",
-    accent: "bg-charity-orange-600",
+    accent: "orange" as const,
   },
 ];
 
@@ -106,25 +107,18 @@ const HumanMosaic = () => (
     {/* Vision, Mission, Philosophy */}
     <section className="py-20 bg-charity-neutral-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <EmergeGrid className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
           {pillars.map((p, i) => (
-            <AnimatedSection key={p.title} animation="slideUp" delay={i * 120}>
-              <div className="h-full bg-white rounded-2xl p-8 shadow-sm border border-charity-neutral-100">
-                <div
-                  className={`w-12 h-12 rounded-xl ${p.accent} text-white flex items-center justify-center mb-5`}
-                >
-                  <p.icon className="h-6 w-6" />
-                </div>
-                <h3 className="text-xl font-bold text-charity-neutral-800 mb-3">
-                  {p.title}
-                </h3>
-                <p className="text-charity-neutral-600 leading-relaxed">
-                  {p.text}
-                </p>
-              </div>
-            </AnimatedSection>
+            <FeatureCard
+              key={p.title}
+              index={i}
+              icon={p.icon}
+              title={p.title}
+              description={p.text}
+              accent={p.accent}
+            />
           ))}
-        </div>
+        </EmergeGrid>
       </div>
     </section>
 

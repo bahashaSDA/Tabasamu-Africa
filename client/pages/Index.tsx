@@ -19,6 +19,11 @@ import {
 // Calendar, User, Star used in blog section
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
+import {
+  EmergeGrid,
+  FeatureCard,
+  cardActionClass,
+} from "@/components/FeatureCard";
 import { cn } from "@/lib/utils";
 import { redirectToPayment, CAMPAIGN_SOURCES } from "@/lib/payment";
 import { recentBlogs } from "@shared/blog-data";
@@ -93,21 +98,21 @@ const Index = () => {
       title: "Make a Donation",
       description:
         "Your contribution helps us provide essential resources to communities in need.",
-      color: "charity-orange-500",
+      accent: "red" as const,
     },
     {
       icon: GraduationCap,
       title: "Become a Volunteer",
       description:
         "Join our team and make a direct difference in people's lives across Kenya.",
-      color: "charity-orange-600",
+      accent: "olive" as const,
     },
     {
       icon: Users,
       title: "Partner With Us",
       description:
         "Collaborate with Tabasamu Africa to amplify our community impact.",
-      color: "charity-green-500",
+      accent: "orange" as const,
     },
   ];
 
@@ -382,66 +387,40 @@ const Index = () => {
               </h3>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              {popularProjects.map((project, index) => {
-                const IconComponent = project.icon;
-                return (
-                  <div
-                    key={index}
-                    className="bg-white rounded-xl p-8 shadow-lg hover:shadow-2xl hover:scale-105 hover:-translate-y-2 transition-all duration-500 text-center cursor-pointer group border-2 border-transparent hover:border-charity-orange-200"
-                  >
-                    <div
-                      className={cn(
-                        "w-16 h-16 mx-auto mb-6 rounded-full flex items-center justify-center group-hover:scale-110 group-hover:rotate-12 transition-all duration-500",
-                        `bg-${project.color}/10 group-hover:bg-${project.color}/20`,
-                      )}
+            <EmergeGrid className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+              {popularProjects.map((project, index) => (
+                <FeatureCard
+                  key={project.title}
+                  index={index}
+                  icon={project.icon}
+                  title={project.title}
+                  description={project.description}
+                  accent={project.accent}
+                >
+                  {project.title === "Make a Donation" ? (
+                    <button
+                      onClick={() =>
+                        redirectToPayment("donationUrl", {
+                          source: CAMPAIGN_SOURCES.hero,
+                          campaign: "popular-projects-donate",
+                        })
+                      }
+                      className={cardActionClass}
                     >
-                      <IconComponent
-                        className={cn(
-                          "h-8 w-8 group-hover:scale-125 transition-transform duration-300",
-                          `text-${project.color}`,
-                        )}
-                      />
-                    </div>
-                    <h4 className="text-xl font-bold text-charity-neutral-800 mb-4 group-hover:text-charity-orange-600 group-hover:scale-105 transition-all duration-300">
-                      {project.title}
-                    </h4>
-                    <p className="text-charity-neutral-600 group-hover:text-charity-neutral-700 transition-colors duration-300">
-                      {project.description}
-                    </p>
-                    <div className="mt-6 opacity-0 group-hover:opacity-100 transform translate-y-4 group-hover:translate-y-0 transition-all duration-500">
-                      {project.title === "Make a Donation" ? (
-                        <button
-                          onClick={() =>
-                            redirectToPayment("donationUrl", {
-                              source: CAMPAIGN_SOURCES.hero,
-                              campaign: "popular-projects-donate",
-                            })
-                          }
-                          className="inline-block px-6 py-2 bg-charity-orange-600 text-white rounded-lg hover:bg-charity-orange-700 transition-colors duration-200"
-                        >
-                          Donate Now
-                        </button>
-                      ) : project.title === "Become a Volunteer" ? (
-                        <Link
-                          to="/get-involved/volunteer"
-                          className="inline-block px-6 py-2 bg-charity-orange-600 text-white rounded-lg hover:bg-charity-orange-700 transition-colors duration-200"
-                        >
-                          Join Now
-                        </Link>
-                      ) : (
-                        <Link
-                          to="/contact"
-                          className="inline-block px-6 py-2 bg-charity-orange-600 text-white rounded-lg hover:bg-charity-orange-700 transition-colors duration-200"
-                        >
-                          Get In Touch
-                        </Link>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+                      Donate Now <ArrowRight className="h-4 w-4" />
+                    </button>
+                  ) : project.title === "Become a Volunteer" ? (
+                    <Link to="/get-involved/volunteer" className={cardActionClass}>
+                      Join Now <ArrowRight className="h-4 w-4" />
+                    </Link>
+                  ) : (
+                    <Link to="/contact" className={cardActionClass}>
+                      Get In Touch <ArrowRight className="h-4 w-4" />
+                    </Link>
+                  )}
+                </FeatureCard>
+              ))}
+            </EmergeGrid>
           </div>
         </section>
       </SectionReveal>

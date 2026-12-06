@@ -22,6 +22,9 @@ import Contact from "./pages/Contact";
 import NotFound from "./pages/NotFound";
 import Admin from "./pages/Admin";
 import ScrollToTop from "./components/ScrollToTop";
+import { detectLowEndDevice } from "./lib/fx";
+
+detectLowEndDevice();
 import HumanMosaic from "./pages/HumanMosaic";
 import HumanMosaicArticles from "./pages/HumanMosaicArticles";
 import HumanMosaicGallery from "./pages/HumanMosaicGallery";

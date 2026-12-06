@@ -9,6 +9,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import Navigation from "@/components/Navigation";
+import { EmergeGrid, FeatureCard } from "@/components/FeatureCard";
 import Footer from "@/components/Footer";
 import AnimatedSection from "@/components/AnimatedSection";
 import { redirectToPayment, CAMPAIGN_SOURCES } from "@/lib/payment";
@@ -183,30 +184,18 @@ const About = () => {
             </div>
           </AnimatedSection>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {values.map((value, index) => {
-              const IconComponent = value.icon;
-              return (
-                <AnimatedSection
-                  key={index}
-                  animation="scaleIn"
-                  delay={index * 100}
-                >
-                  <div className="bg-white p-6 rounded-xl shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-300 text-center group">
-                    <div className="w-16 h-16 mx-auto mb-4 bg-charity-orange-100 rounded-full flex items-center justify-center group-hover:bg-charity-orange-200 transition-colors duration-300">
-                      <IconComponent className="h-8 w-8 text-charity-orange-600 group-hover:scale-110 transition-transform duration-300" />
-                    </div>
-                    <h3 className="text-xl font-bold text-charity-neutral-800 mb-3">
-                      {value.title}
-                    </h3>
-                    <p className="text-charity-neutral-600 text-sm leading-relaxed">
-                      {value.description}
-                    </p>
-                  </div>
-                </AnimatedSection>
-              );
-            })}
-          </div>
+          <EmergeGrid className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
+            {values.map((value, index) => (
+              <FeatureCard
+                key={value.title}
+                index={index}
+                icon={value.icon}
+                title={value.title}
+                description={value.description}
+                accent={(["red", "olive", "orange", "green"] as const)[index % 4]}
+              />
+            ))}
+          </EmergeGrid>
         </div>
       </section>
 
