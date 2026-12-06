@@ -22,6 +22,7 @@ import Resources from "./pages/Resources";
 import Contact from "./pages/Contact";
 import NotFound from "./pages/NotFound";
 import Admin from "./pages/Admin";
+import ScrollToTop from "./components/ScrollToTop";
 import HumanMosaic from "./pages/HumanMosaic";
 import HumanMosaicArticles from "./pages/HumanMosaicArticles";
 import HumanMosaicGallery from "./pages/HumanMosaicGallery";
@@ -34,6 +35,7 @@ const App = () => (
       <Toaster />
       <Sonner />
       <BrowserRouter>
+        <ScrollToTop />
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/about" element={<About />} />
