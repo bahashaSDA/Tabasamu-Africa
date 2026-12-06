@@ -23,8 +23,12 @@ import NotFound from "./pages/NotFound";
 import Admin from "./pages/Admin";
 import ScrollToTop from "./components/ScrollToTop";
 import { detectLowEndDevice } from "./lib/fx";
+import { startSiteContent } from "./lib/site-content";
+import SiteEditor from "./components/SiteEditor";
 
 detectLowEndDevice();
+// Apply the admin's website edits (text, images, links) to every page.
+startSiteContent();
 import HumanMosaic from "./pages/HumanMosaic";
 import HumanMosaicArticles from "./pages/HumanMosaicArticles";
 import HumanMosaicGallery from "./pages/HumanMosaicGallery";
@@ -38,6 +42,7 @@ const App = () => (
       <Sonner />
       <BrowserRouter>
         <ScrollToTop />
+        <SiteEditor />
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/about" element={<About />} />

@@ -449,3 +449,8 @@
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
+
+/* Admin "Edit website" mode */
+html.site-editing body *:not([data-site-editor] *) {
+  cursor: pointer !important;
+}

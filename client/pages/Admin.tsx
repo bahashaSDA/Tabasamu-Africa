@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { ArrowRight, Eye, LogOut, Mail, Users } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { Pencil, RotateCcw } from "lucide-react";
+import type { SiteEdit } from "@shared/site-content";
 
 interface TrackedEvent {
   id: string;
@@ -99,7 +101,8 @@ const AdminDashboard: React.FC<{ onLogout: () => void }> = ({ onLogout }) => {
   const [donations, setDonations] = useState<any[]>([]);
   const [media, setMedia] = useState<any[]>([]);
 
-  const [activeTab, setActiveTab] = useState<string>("events");
+  const [activeTab, setActiveTab] = useState<string>("site");
+  const navigate = useNavigate();
 
   const [showProgramForm, setShowProgramForm] = useState(false);
   const [newProgram, setNewProgram] = useState({
@@ -257,6 +260,15 @@ const AdminDashboard: React.FC<{ onLogout: () => void }> = ({ onLogout }) => {
         <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
           <h1 className="text-xl font-bold">Tabasamu Admin Dashboard</h1>
           <div className="flex items-center gap-3">
+            <button
+              onClick={() => {
+                localStorage.setItem("samu_edit", "1");
+                navigate("/");
+              }}
+              className="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-600 text-white font-semibold flex items-center gap-1.5"
+            >
+              <Pencil className="h-4 w-4" /> Edit website
+            </button>
             <Link
               to="/"
               className="text-charity-orange-600 hover:underline flex items-center gap-1"
@@ -279,6 +291,7 @@ const AdminDashboard: React.FC<{ onLogout: () => void }> = ({ onLogout }) => {
       <div className="max-w-7xl mx-auto p-4 space-y-6">
         <div className="flex gap-2 flex-wrap">
           {[
+            ["site", "Website edits"],
             ["events", "Recent Activity"],
             ["contacts", "Contacts"],
             ["newsletter", "Subscribers"],
@@ -300,9 +313,10 @@ const AdminDashboard: React.FC<{ onLogout: () => void }> = ({ onLogout }) => {
 
         <div className="bg-white rounded-xl shadow border overflow-hidden">
           <div className="p-4 font-bold border-b">
-            {activeTab.toUpperCase()}
+            {activeTab === "site" ? "WEBSITE EDITS" : activeTab.toUpperCase()}
           </div>
           <div className="p-4">
+            {activeTab === "site" && <WebsiteEditsPanel />}
             {activeTab === "events" && (
               <div className="max-h-[520px] overflow-auto">
                 <table className="w-full text-sm">
@@ -1058,14 +1072,144 @@ const AdminDashboard: React.FC<{ onLogout: () => void }> = ({ onLogout }) => {
   );
 };
 
+const kindLabel: Record<SiteEdit["kind"], string> = {
+  text: "Text",
+  img: "Image",
+  href: "Link",
+};
+
+/** Every change made with "Edit website", with an undo button for each. */
+const WebsiteEditsPanel: React.FC = () => {
+  const [edits, setEdits] = useState<SiteEdit[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const navigate = useNavigate();
+
+  const load = () =>
+    fetch("/api/content?fresh=1")
+      .then((r) => r.json())
+      .then((d) =>
+        setEdits(
+          [...(d.edits as SiteEdit[])].sort(
+            (a, b) => (b.updated_at ?? 0) - (a.updated_at ?? 0),
+          ),
+        ),
+      )
+      .catch(() => setError("Could not load website edits"));
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  const undo = async (e: SiteEdit) => {
+    if (!confirm("Put this back to the original?")) return;
+    const token = localStorage.getItem("samu_token");
+    const res = await fetch("/api/content", {
+      method: "DELETE",
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: JSON.stringify({ scope: e.scope, kind: e.kind, original: e.original }),
+    });
+    if (!res.ok) return alert("Could not undo. Try logging in again.");
+    load();
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="rounded-xl bg-sky-50 border border-sky-100 p-4 flex flex-wrap items-center gap-4">
+        <div className="flex-1 min-w-[16rem] text-sm text-charity-neutral-700">
+          <p className="font-semibold text-charity-neutral-800 mb-1">
+            Edit anything on the website
+          </p>
+          Click <b>Edit website</b>, then click any text (even a full stop),
+          image or link on the real site and change it. Hold <b>Alt</b> or use{" "}
+          <b>Browse</b> to open menus or move between pages while editing.
+        </div>
+        <button
+          onClick={() => {
+            localStorage.setItem("samu_edit", "1");
+            navigate("/");
+          }}
+          className="px-4 py-2 rounded-lg bg-sky-500 hover:bg-sky-600 text-white font-semibold flex items-center gap-1.5"
+        >
+          <Pencil className="h-4 w-4" /> Edit website
+        </button>
+      </div>
+
+      {error && <p className="text-red-600 text-sm">{error}</p>}
+      {edits && edits.length === 0 && (
+        <p className="text-sm text-charity-neutral-500">
+          No changes yet. Everything on the site is showing its original content.
+        </p>
+      )}
+      {edits && edits.length > 0 && (
+        <div className="max-h-[520px] overflow-auto">
+          <table className="w-full text-sm">
+            <thead className="bg-charity-neutral-100 text-left">
+              <tr>
+                <th className="p-2">Where</th>
+                <th className="p-2">What</th>
+                <th className="p-2">Original</th>
+                <th className="p-2">Now shows</th>
+                <th className="p-2">Changed</th>
+                <th className="p-2" />
+              </tr>
+            </thead>
+            <tbody>
+              {edits.map((e) => (
+                <tr key={`${e.scope}|${e.kind}|${e.original}`} className="border-t align-top">
+                  <td className="p-2 whitespace-nowrap">
+                    {e.scope === "global" ? (
+                      "Menu / footer"
+                    ) : (
+                      <Link to={e.scope} className="text-sky-600 hover:underline">
+                        {e.scope}
+                      </Link>
+                    )}
+                  </td>
+                  <td className="p-2">{kindLabel[e.kind]}</td>
+                  <td className="p-2 max-w-xs text-charity-neutral-500 break-words">
+                    {e.original}
+                  </td>
+                  <td className="p-2 max-w-xs break-words">
+                    {e.kind === "img" ? (
+                      <img src={e.value} alt="" className="h-12 w-20 object-cover rounded" />
+                    ) : e.value === "" ? (
+                      <i className="text-charity-neutral-400">(removed)</i>
+                    ) : (
+                      e.value
+                    )}
+                  </td>
+                  <td className="p-2 whitespace-nowrap text-charity-neutral-500">
+                    {e.updated_at ? new Date(e.updated_at).toLocaleString() : ""}
+                  </td>
+                  <td className="p-2">
+                    <button
+                      onClick={() => undo(e)}
+                      className="flex items-center gap-1 px-2 py-1 rounded bg-charity-neutral-100 hover:bg-charity-neutral-200"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" /> Undo
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+};
+
 const Admin = () => {
   const [auth, setAuth] = useState<boolean>(
-    localStorage.getItem("samu_auth") === "1",
+    () => !!localStorage.getItem("samu_token"),
   );
   return auth ? (
     <AdminDashboard
       onLogout={() => {
-        localStorage.removeItem("samu_auth");
+        localStorage.removeItem("samu_token");
         setAuth(false);
       }}
     />

@@ -5,6 +5,7 @@ import { handleDemo } from "./routes/demo.js";
 import { adminRouter } from "./routes/samu-admin.js";
 import authRouter, { requireAuth } from "./routes/auth.js";
 import { ensureDb, saveDb } from "./db.js";
+import siteContentRouter from "./routes/site-content.js";
 
 export function createServer() {
   const app = express();
@@ -24,7 +25,7 @@ export function createServer() {
 
   // Database: load the latest copy before admin requests and save it after
   // any change. (Only does work on Vercel; locally SQLite writes to disk.)
-  app.use(["/api/auth", "/api/admin"], async (req, res, next) => {
+  app.use(["/api/auth", "/api/admin", "/api/content"], async (req, res, next) => {
     try {
       await ensureDb();
     } catch (err) {
@@ -51,6 +52,9 @@ export function createServer() {
 
   // Auth
   app.use("/api/auth", authRouter);
+
+  // Website edits ("Edit website" mode): reading is public, changes need login
+  app.use("/api/content", siteContentRouter);
 
   // Admin tracking API (protected)
   app.use("/api/admin", requireAuth, adminRouter);
