@@ -11,6 +11,7 @@ import {
   BookOpen,
   Phone,
   ArrowRight,
+  Puzzle,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { redirectToPayment, CAMPAIGN_SOURCES } from "@/lib/payment";
@@ -58,6 +59,16 @@ const Navigation = () => {
       icon: GraduationCap,
     },
     {
+      label: "The Human Mosaic",
+      href: "/human-mosaic",
+      icon: Puzzle,
+      subItems: [
+        { label: "About The Human Mosaic", href: "/human-mosaic" },
+        { label: "Articles", href: "/human-mosaic/articles" },
+        { label: "Gallery", href: "/human-mosaic/gallery" },
+      ],
+    },
+    {
       label: "Get Involved",
       href: "/get-involved",
       icon: Heart,
@@ -99,15 +110,15 @@ const Navigation = () => {
           <div className="flex-shrink-0">
             <Link to="/" className="flex items-center">
               <img
-                src="https://cdn.builder.io/api/v1/image/assets%2Fde779a14d1ab4ec09cf8fa4e9c38ad5e%2F1c5373d728e64db5ab1f1f166fe14982?format=webp&width=800"
-                alt="Tabasamu Logo"
-                className="h-36 w-auto"
+                src="/logo.png"
+                alt="Tabasamu Africa"
+                className="h-12 sm:h-14 w-auto drop-shadow-sm"
               />
             </Link>
           </div>
 
           {/* Desktop Menu */}
-          <div className="hidden md:flex items-center space-x-6">
+          <div className="hidden lg:flex items-center space-x-2 xl:space-x-4">
             {menuItems.map((item) => {
               const IconComponent = item.icon;
               return (
@@ -116,7 +127,7 @@ const Navigation = () => {
                     <>
                       <button
                         className={cn(
-                          "flex items-center space-x-1.5 transition-all duration-300 font-medium px-2 py-1.5 rounded-lg group",
+                          "flex items-center space-x-1.5 transition-all duration-300 font-medium px-2 py-1.5 rounded-lg group whitespace-nowrap",
                           isScrolled || isMenuOpen
                             ? "text-charity-neutral-800 hover:text-charity-orange-600 hover:bg-charity-orange-50"
                             : "text-white hover:text-charity-orange-200 hover:bg-white/10",
@@ -176,7 +187,7 @@ const Navigation = () => {
                     <Link
                       to={item.href}
                       className={cn(
-                        "flex items-center space-x-1.5 transition-all duration-300 font-medium px-2 py-1.5 rounded-lg group",
+                        "flex items-center space-x-1.5 transition-all duration-300 font-medium px-2 py-1.5 rounded-lg group whitespace-nowrap",
                         isScrolled || isMenuOpen
                           ? "text-charity-neutral-800 hover:text-charity-orange-600 hover:bg-charity-orange-50"
                           : "text-white hover:text-charity-orange-200 hover:bg-white/10",
@@ -194,7 +205,7 @@ const Navigation = () => {
           </div>
 
           {/* Mobile menu button */}
-          <div className="md:hidden">
+          <div className="lg:hidden">
             <button
               onClick={() => setIsMenuOpen(!isMenuOpen)}
               className={cn(
@@ -218,12 +229,12 @@ const Navigation = () => {
           <>
             {/* Backdrop */}
             <div
-              className="md:hidden fixed inset-0 bg-black/50 z-40 animate-in fade-in duration-300"
+              className="lg:hidden fixed inset-0 bg-black/50 z-40 animate-in fade-in duration-300"
               onClick={() => setIsMenuOpen(false)}
             />
 
             {/* Sidebar */}
-            <div className="md:hidden fixed top-20 left-0 h-[calc(100vh-5rem)] w-64 bg-white shadow-2xl z-50 transform transition-all duration-300 ease-out animate-in slide-in-from-left-full rounded-tr-2xl rounded-br-2xl border-r border-charity-neutral-200">
+            <div className="lg:hidden fixed top-20 left-0 h-[calc(100vh-5rem)] w-64 bg-white shadow-2xl z-50 transform transition-all duration-300 ease-out animate-in slide-in-from-left-full rounded-tr-2xl rounded-br-2xl border-r border-charity-neutral-200">
               {/* Sidebar Header */}
               <div className="flex items-center justify-between p-4 border-b border-charity-neutral-100 bg-charity-orange-50/30">
                 <h3 className="font-bold text-charity-neutral-800 text-lg">

@@ -28,3 +28,7 @@ dist-ssr
 
 .vercel
 server/data
+
+# Original full-size photos/logo (resized copies live in public/)
+new logo/
+new photos/

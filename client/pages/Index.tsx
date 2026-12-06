@@ -78,12 +78,13 @@ const SectionReveal = ({
 const Index = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
 
+  // Homepage carousel: newest photos (public/gallery/2026-12)
   const heroImages = [
-    { src: "/gallery/photo_051.jpg", quote: "We value humanity", pos: "object-[center_25%]" },
-    { src: "/gallery/photo_016.jpg", quote: "Together, we build brighter futures", pos: "object-[center_20%]" },
-    { src: "/gallery/photo_004.jpg", quote: "Every smile tells a story of hope", pos: "object-[center_20%]" },
-    { src: "/gallery/photo_024.jpg", quote: "Compassion in action", pos: "object-[center_15%]" },
-    { src: "/gallery/photo_043.jpg", quote: "Community, care, and dignity", pos: "object-[center_20%]" },
+    { src: "/gallery/2026-12/photo_03.jpg", quote: "We value humanity", pos: "object-[center_65%]" },
+    { src: "/gallery/2026-12/photo_13.jpg", quote: "Together, we build brighter futures", pos: "object-[center_40%]" },
+    { src: "/gallery/2026-12/photo_14.jpg", quote: "Every smile tells a story of hope", pos: "object-[center_30%]" },
+    { src: "/gallery/2026-12/photo_07.jpg", quote: "Compassion in action", pos: "object-[center_25%]" },
+    { src: "/gallery/2026-12/photo_04.jpg", quote: "Community, care, and dignity", pos: "object-[center_45%]" },
   ];
 
   const popularProjects = [
@@ -105,7 +106,7 @@ const Index = () => {
       icon: Users,
       title: "Partner With Us",
       description:
-        "Collaborate with Tabasamu Charity to amplify our community impact.",
+        "Collaborate with Tabasamu Africa to amplify our community impact.",
       color: "charity-green-500",
     },
   ];
@@ -188,7 +189,7 @@ const Index = () => {
               >
                 <img
                   src={heroImages[index].src}
-                  alt="Tabasamu Charity"
+                  alt="Tabasamu Africa"
                   className={`w-full h-full object-cover ${heroImages[index].pos}`}
                 />
                 <div className="absolute inset-0 bg-black/40" />
@@ -273,7 +274,7 @@ const Index = () => {
                   Our Story
                 </h2>
                 <p className="text-lg text-charity-neutral-600 leading-relaxed">
-                  Tabasamu Charity is a social impact initiative dedicated to
+                  Tabasamu Africa is a social impact initiative dedicated to
                   supporting vulnerable children while building stronger, more
                   resilient communities. We believe that when a child is
                   empowered, an entire community is transformed.

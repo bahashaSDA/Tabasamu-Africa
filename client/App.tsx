@@ -21,6 +21,9 @@ import Resources from "./pages/Resources";
 import Contact from "./pages/Contact";
 import NotFound from "./pages/NotFound";
 import Admin from "./pages/Admin";
+import HumanMosaic from "./pages/HumanMosaic";
+import HumanMosaicArticles from "./pages/HumanMosaicArticles";
+import HumanMosaicGallery from "./pages/HumanMosaicGallery";
 
 const queryClient = new QueryClient();
 
@@ -54,6 +57,15 @@ const App = () => (
           <Route path="/gallery" element={<Gallery />} />
           <Route path="/resources" element={<Resources />} />
           <Route path="/contact" element={<Contact />} />
+          <Route path="/human-mosaic" element={<HumanMosaic />} />
+          <Route
+            path="/human-mosaic/articles"
+            element={<HumanMosaicArticles />}
+          />
+          <Route
+            path="/human-mosaic/gallery"
+            element={<HumanMosaicGallery />}
+          />
           <Route path="/samu" element={<Admin />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />

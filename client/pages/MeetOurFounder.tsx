@@ -27,7 +27,7 @@ const MeetOurFounder = () => {
                 Meet Our Founder
               </h1>
               <p className="text-xl md:text-2xl max-w-3xl mx-auto text-white/90">
-                The heart and vision behind Tabasamu Charity
+                The heart and vision behind Tabasamu Africa
               </p>
             </div>
           </AnimatedSection>
@@ -112,7 +112,7 @@ const MeetOurFounder = () => {
                           Founder &amp; CEO
                         </p>
                         <p className="text-sm text-charity-neutral-500">
-                          Tabasamu Charity
+                          Tabasamu Africa
                         </p>
                       </div>
                     </div>

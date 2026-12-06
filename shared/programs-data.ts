@@ -17,7 +17,7 @@ export interface FeaturedEvent {
 
 export const featuredEvent: FeaturedEvent = {
   title: "THE HUMAN MOSAIC",
-  subtitle: "Presented by Tabasamu Charity",
+  subtitle: "Presented by Tabasamu Africa",
   date: "24TH MAY 2026",
   venue: "MAGEUZI HUB, KILIMANI",
   image: "/events/human-mosaic-flyer.jpg",
@@ -29,7 +29,7 @@ export const featuredEvent: FeaturedEvent = {
   contact: "+254 112 459 483",
   paymentLink: "https://keychele.co.ke/ticket.php?id=26",
   fullDescription:
-    "Piece by piece, story by story… We discover that what felt broken was never the end, it was part of something greater, something whole😊.\n\nThe Human Mosaic is a storytelling and community gathering presented by Tabasamu Charity — a space where faces, stories, and smiles come together to celebrate the beautiful complexity of the human experience.\n\nWhether you come with a story to tell or just a heart to listen, you belong here. Every voice adds a piece to the mosaic.",
+    "Piece by piece, story by story… We discover that what felt broken was never the end, it was part of something greater, something whole😊.\n\nThe Human Mosaic is a storytelling and community gathering presented by Tabasamu Africa — a space where faces, stories, and smiles come together to celebrate the beautiful complexity of the human experience.\n\nWhether you come with a story to tell or just a heart to listen, you belong here. Every voice adds a piece to the mosaic.",
   schedule: [
     { time: "TBA", activity: "Registration & Welcome" },
     { time: "TBA", activity: "Open Mic: Faces & Voices" },

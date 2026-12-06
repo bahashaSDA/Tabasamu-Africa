@@ -46,7 +46,7 @@ const About = () => {
       year: "2021",
       event: "First Charity",
       achievement:
-        "Tabasamu Charity was founded with a mission to transform lives",
+        "Tabasamu Africa was founded with a mission to transform lives",
     },
     {
       year: "2022",
@@ -99,17 +99,17 @@ const About = () => {
         </div>
       </section>
 
-      {/* About Tabasamu Charity */}
+      {/* About Tabasamu Africa */}
       <section className="py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <AnimatedSection animation="slideUp">
             <div className="max-w-4xl mx-auto">
               <h2 className="text-4xl font-bold text-charity-neutral-800 mb-8 text-center">
-                About Tabasamu Charity
+                About Tabasamu Africa
               </h2>
               <div className="space-y-6 text-lg text-charity-neutral-600 leading-relaxed">
                 <p>
-                  Tabasamu Charity is a social impact initiative dedicated to
+                  Tabasamu Africa is a social impact initiative dedicated to
                   supporting vulnerable children while building stronger, more
                   resilient communities. We believe that when a child is
                   empowered, an entire community is transformed.

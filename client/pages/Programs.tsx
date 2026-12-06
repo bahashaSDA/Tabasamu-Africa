@@ -22,7 +22,7 @@ const HumanMosaicBanner = ({ compact = false }: { compact?: boolean }) => (
     className={`w-full flex flex-col items-center justify-center bg-gradient-to-br from-[#1a3a0f] via-[#2d5a1b] to-[#6b1111] ${compact ? "h-64" : "h-80"}`}
   >
     <p className="text-white/60 text-xs font-semibold tracking-[0.3em] uppercase mb-3">
-      Tabasamu Charity Presents
+      Tabasamu Africa Presents
     </p>
     <h2 className={`font-extrabold text-center leading-none mb-2 ${compact ? "text-3xl" : "text-5xl md:text-6xl"}`}>
       <span className="text-[#e53e3e] italic">The </span>
@@ -93,7 +93,7 @@ const Programs = () => {
       paymentLink: "https://keychele.co.ke/ticket.php?id=26",
       ticketPrice: "500/=",
       fullDescription:
-        "Piece by piece, story by story… We discover that what felt broken was never the end, it was part of something greater, something whole😊.\n\nThe Human Mosaic is a storytelling and community gathering presented by Tabasamu Charity — a space where faces, stories, and smiles come together to celebrate the beautiful complexity of the human experience.\n\nWhether you come with a story to tell or just a heart to listen, you belong here. Every voice adds a piece to the mosaic.",
+        "Piece by piece, story by story… We discover that what felt broken was never the end, it was part of something greater, something whole😊.\n\nThe Human Mosaic is a storytelling and community gathering presented by Tabasamu Africa — a space where faces, stories, and smiles come together to celebrate the beautiful complexity of the human experience.\n\nWhether you come with a story to tell or just a heart to listen, you belong here. Every voice adds a piece to the mosaic.",
       schedule: [
         { time: "TBA", activity: "Registration & Welcome" },
         { time: "TBA", activity: "Open Mic: Faces & Voices" },

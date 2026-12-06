@@ -124,7 +124,7 @@ const Resources = () => {
           <AnimatedSection animation="slideUp">
             <div>
               <p className="text-white/60 text-sm font-semibold tracking-[0.3em] uppercase mb-4">
-                Tabasamu Charity Presents · 1st Edition
+                Tabasamu Africa Presents · 1st Edition
               </p>
               <h1 className="text-6xl md:text-8xl font-extrabold leading-none mb-4">
                 <span className="text-[#e53e3e] italic">The </span>

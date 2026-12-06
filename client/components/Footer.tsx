@@ -40,12 +40,12 @@ const Footer = () => {
           {/* Logo and Mission */}
           <div className="space-y-4">
             <img
-              src="https://cdn.builder.io/api/v1/image/assets%2Fde779a14d1ab4ec09cf8fa4e9c38ad5e%2F1c5373d728e64db5ab1f1f166fe14982?format=webp&width=800"
-              alt="Tabasamu Logo"
-              className="h-24 w-auto"
+              src="/logo.png"
+              alt="Tabasamu Africa"
+              className="h-16 w-auto"
             />
             <p className="text-charity-neutral-300 text-sm leading-relaxed">
-              Tabasamu Charity is dedicated to improving the lives of children
+              Tabasamu Africa is dedicated to improving the lives of children
               and communities through education, healthcare, and sustainable
               development programs.
             </p>
@@ -225,7 +225,7 @@ const Footer = () => {
         {/* Copyright */}
         <div className="mt-8 pt-8 border-t border-charity-neutral-700 text-center">
           <p className="text-charity-neutral-400 text-sm">
-            © {new Date().getFullYear()} Tabasamu Charity. All rights reserved.
+            © {new Date().getFullYear()} Tabasamu Africa. All rights reserved.
           </p>
         </div>
       </div>
