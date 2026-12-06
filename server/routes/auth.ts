@@ -157,7 +157,7 @@ router.post("/login", async (req, res) => {
 
   if (ADMIN_PASSWORD_PROBLEM || !ADMIN_PASSWORD) {
     console.error(ADMIN_PASSWORD_PROBLEM);
-    return res.status(503).json({ error: "admin login is not configured" });
+    return res.status(503).json({ error: ADMIN_PASSWORD_PROBLEM || "admin login is not configured" });
   }
 
   const wait = Math.max(lockedFor(ipKey, now), lockedFor("account", now));
