@@ -3,6 +3,13 @@ import { ArrowRight, Eye, LogOut, Mail, Users } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { Pencil, RotateCcw } from "lucide-react";
 import type { SiteEdit } from "@shared/site-content";
+import {
+  CSRF_HEADERS,
+  adminFetch,
+  clearSession,
+  sessionActive,
+  setSession,
+} from "@/lib/admin-session";
 
 interface TrackedEvent {
   id: string;
@@ -14,7 +21,16 @@ interface TrackedEvent {
 const Login: React.FC<{ onLogin: () => void }> = ({ onLogin }) => {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [code, setCode] = useState("");
+  const [twoFactor, setTwoFactor] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetch("/api/auth/config")
+      .then((r) => r.json())
+      .then((d) => setTwoFactor(!!d.twoFactor))
+      .catch(() => {});
+  }, []);
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -24,8 +40,9 @@ const Login: React.FC<{ onLogin: () => void }> = ({ onLogin }) => {
     try {
       const res = await fetch("/api/auth/login", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, password }),
+        headers: { "Content-Type": "application/json", ...CSRF_HEADERS },
+        credentials: "same-origin",
+        body: JSON.stringify({ username, password, code }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -33,7 +50,8 @@ const Login: React.FC<{ onLogin: () => void }> = ({ onLogin }) => {
         setLoading(false);
         return;
       }
-      localStorage.setItem("samu_token", data.token);
+      setSession(data.expiresAt);
+      setPassword("");
       onLogin();
     } catch (err) {
       setError("Login failed");
@@ -67,9 +85,24 @@ const Login: React.FC<{ onLogin: () => void }> = ({ onLogin }) => {
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              autoComplete="current-password"
               className="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-charity-orange-500"
             />
           </div>
+          {twoFactor && (
+            <div>
+              <label className="block text-sm font-medium mb-1">
+                6-digit code from your authenticator app
+              </label>
+              <input
+                value={code}
+                onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                className="w-full px-4 py-3 border rounded-lg tracking-[0.4em] text-center text-lg focus:ring-2 focus:ring-charity-orange-500"
+              />
+            </div>
+          )}
           {error && <div className="text-red-600 text-sm">{error}</div>}
           <button
             type="submit"
@@ -129,10 +162,9 @@ const AdminDashboard: React.FC<{ onLogout: () => void }> = ({ onLogout }) => {
   const [editingPostId, setEditingPostId] = useState<string>("");
   const [editingMediaId, setEditingMediaId] = useState<string>("");
 
-  const getAuthHeaders = () => {
-    const token = localStorage.getItem("samu_token");
-    return token ? { Authorization: `Bearer ${token}` } : {};
-  };
+  // the login cookie is sent automatically; this header proves the request
+  // comes from our own page (cross-site request forgery protection)
+  const getAuthHeaders = (): Record<string, string> => ({ ...CSRF_HEADERS });
 
   const reloadAll = () => {
     const headers = getAuthHeaders();
@@ -170,11 +202,7 @@ const AdminDashboard: React.FC<{ onLogout: () => void }> = ({ onLogout }) => {
   }, []);
 
   useEffect(() => {
-    const token = localStorage.getItem("samu_token");
-    const url = token
-      ? `/api/admin/events/stream?token=${encodeURIComponent(token)}`
-      : "/api/admin/events/stream";
-    const es = new EventSource(url);
+    const es = new EventSource("/api/admin/events/stream");
     es.onmessage = (msg) => {
       try {
         const payload = JSON.parse(msg.data);
@@ -276,8 +304,9 @@ const AdminDashboard: React.FC<{ onLogout: () => void }> = ({ onLogout }) => {
               <Eye className="h-4 w-4" /> View Site
             </Link>
             <button
-              onClick={() => {
-                localStorage.removeItem("samu_token");
+              onClick={async () => {
+                await adminFetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+                clearSession();
                 onLogout();
               }}
               className="px-3 py-1.5 rounded-lg bg-charity-neutral-200 hover:bg-charity-neutral-300 flex items-center gap-1"
@@ -1102,13 +1131,9 @@ const WebsiteEditsPanel: React.FC = () => {
 
   const undo = async (e: SiteEdit) => {
     if (!confirm("Put this back to the original?")) return;
-    const token = localStorage.getItem("samu_token");
-    const res = await fetch("/api/content", {
+    const res = await adminFetch("/api/content", {
       method: "DELETE",
-      headers: {
-        "Content-Type": "application/json",
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ scope: e.scope, kind: e.kind, original: e.original }),
     });
     if (!res.ok) return alert("Could not undo. Try logging in again.");
@@ -1203,13 +1228,19 @@ const WebsiteEditsPanel: React.FC = () => {
 };
 
 const Admin = () => {
-  const [auth, setAuth] = useState<boolean>(
-    () => !!localStorage.getItem("samu_token"),
-  );
+  const [auth, setAuth] = useState<boolean>(() => sessionActive());
+
+  // double-check with the server that the login cookie is still valid
+  useEffect(() => {
+    if (!auth) return;
+    adminFetch("/api/auth/session").then((r) => {
+      if (!r.ok) setAuth(false);
+    });
+  }, [auth]);
   return auth ? (
     <AdminDashboard
       onLogout={() => {
-        localStorage.removeItem("samu_token");
+        clearSession();
         setAuth(false);
       }}
     />

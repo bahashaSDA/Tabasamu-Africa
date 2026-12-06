@@ -1,19 +1,24 @@
 import "dotenv/config";
 import express from "express";
-import cors from "cors";
 import { handleDemo } from "./routes/demo.js";
 import { adminRouter } from "./routes/samu-admin.js";
 import authRouter, { requireAuth } from "./routes/auth.js";
 import { ensureDb, saveDb } from "./db.js";
 import siteContentRouter from "./routes/site-content.js";
+import { csrfGuard, noStore, securityHeaders } from "./security.js";
 
 export function createServer() {
   const app = express();
 
-  // Middleware
-  app.use(cors());
-  app.use(express.json());
-  app.use(express.urlencoded({ extended: true }));
+  // ---- Security ----------------------------------------------------------
+  app.disable("x-powered-by"); // don't advertise the server software
+  app.set("trust proxy", process.env.VERCEL ? 1 : false);
+  app.use(securityHeaders); // CSP, HSTS, no framing, nosniff, ...
+  // No CORS: only this site's own pages may call the API.
+  app.use(express.json({ limit: "200kb" }));
+  app.use(express.urlencoded({ extended: false, limit: "200kb" }));
+  app.use("/api", csrfGuard); // changes must come from our own pages
+  app.use(["/api/auth", "/api/admin"], noStore);
 
   // Example API routes
   app.get("/api/ping", (_req, res) => {
@@ -58,6 +63,29 @@ export function createServer() {
 
   // Admin tracking API (protected)
   app.use("/api/admin", requireAuth, adminRouter);
+
+  // Unknown API routes
+  app.use("/api", (_req, res) => res.status(404).json({ error: "not found" }));
+
+  // Never leak error details (stack traces) to visitors
+  app.use(
+    (
+      err: unknown,
+      _req: express.Request,
+      res: express.Response,
+      _next: express.NextFunction,
+    ) => {
+      console.error(err);
+      if (res.headersSent) return;
+      const status =
+        (err as { status?: number; statusCode?: number })?.status ??
+        (err as { statusCode?: number })?.statusCode ??
+        500;
+      res.status(status >= 400 && status < 600 ? status : 500).json({
+        error: status === 413 ? "request too large" : "something went wrong",
+      });
+    },
+  );
 
   return app;
 }

@@ -3,8 +3,8 @@ import { useLocation } from "react-router-dom";
 import { toast } from "sonner";
 import { Image as ImageIcon, Link2, MousePointerClick, Pencil, RotateCcw, Type, X } from "lucide-react";
 import type { SiteEdit } from "@shared/site-content";
+import { adminFetch, sessionActive } from "@/lib/admin-session";
 import {
-  adminToken,
   getEdit,
   loadEdits,
   originalAttr,
@@ -101,11 +101,10 @@ async function prepareImage(file: File): Promise<Blob> {
 }
 
 async function api(method: string, path: string, body?: unknown) {
-  const token = adminToken();
-  if (!token) throw new Error("login");
-  const res = await fetch(path, {
+  if (!sessionActive()) throw new Error("login");
+  const res = await adminFetch(path, {
     method,
-    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   if (res.status === 401) throw new Error("login");
@@ -143,7 +142,7 @@ const SiteEditor = () => {
 
   // Only logged-in admins see the editor (never on the admin pages).
   useEffect(() => {
-    setIsAdmin(!!adminToken() && !pathname.startsWith("/samu"));
+    setIsAdmin(sessionActive() && !pathname.startsWith("/samu"));
   }, [pathname]);
 
   // The dashboard's "Edit website" button opens the site in edit mode.
@@ -325,15 +324,10 @@ const EditPopover = ({ target, onClose }: { target: Target; onClose: () => void 
       if (img) {
         let value = imgValue.trim();
         if (file) {
-          const token = adminToken();
-          if (!token) throw new Error("login");
+          if (!sessionActive()) throw new Error("login");
           const body = new FormData();
           body.append("file", await prepareImage(file), file.name);
-          const res = await fetch("/api/content/media", {
-            method: "POST",
-            headers: { Authorization: `Bearer ${token}` },
-            body,
-          });
+          const res = await adminFetch("/api/content/media", { method: "POST", body });
           if (res.status === 401) throw new Error("login");
           const data = await res.json();
           if (!res.ok) throw new Error(data?.error || "Upload failed");

@@ -1,4 +1,5 @@
 import type { SiteEdit } from "@shared/site-content";
+import { sessionActive } from "./admin-session";
 
 /*
  * Applies the admin's website edits to the live page.
@@ -116,6 +117,25 @@ export function originalAttr(el: Element, attr: "src" | "href"): string {
   return cur;
 }
 
+/** Defence in depth: only ever apply safe addresses (never javascript: etc.). */
+export function isSafeUrl(value: string, kind: "img" | "href") {
+  const v = value.trim();
+  return (
+    v.startsWith("/") ||
+    v.startsWith("#") ||
+    /^https?:\/\//i.test(v) ||
+    (kind === "href" && /^(mailto|tel):/i.test(v))
+  );
+}
+
+/** If this link's destination was edited, the new destination (else null). */
+export function editedHref(a: Element): string | null {
+  const cur = a.getAttribute("href");
+  if (cur === null || !attrOriginal.has(a)) return null;
+  const orig = attrOriginal.get(a)!;
+  return attrApplied.get(a) === cur && cur !== orig ? cur : null;
+}
+
 function refreshAttr(el: Element) {
   if (isEditorUi(el)) return;
   const attr = el.tagName === "IMG" ? "src" : el.tagName === "A" ? "href" : null;
@@ -128,7 +148,9 @@ function refreshAttr(el: Element) {
     orig = cur;
     attrOriginal.set(el, orig);
   }
-  const value = edits.get(keyOf(scopeOf(el), attr === "src" ? "img" : "href", orig));
+  const kind = attr === "src" ? "img" : "href";
+  const edited = edits.get(keyOf(scopeOf(el), kind, orig));
+  const value = edited !== undefined && isSafeUrl(edited, kind) ? edited : undefined;
   const desired = value ?? orig;
   attrApplied.set(el, desired);
   if (desired !== cur) {
@@ -209,17 +231,5 @@ export async function loadEdits(fresh = false) {
 
 // ---- Admin session -------------------------------------------------------------
 
-/** The admin's login token, if logged in and not expired. */
-export function adminToken(): string | null {
-  const token = localStorage.getItem("samu_token");
-  if (!token) return null;
-  try {
-    const payload = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
-    if (payload.exp && payload.exp * 1000 < Date.now()) return null;
-  } catch {
-    return null;
-  }
-  return token;
-}
-
-export const isEditor = () => !!adminToken();
+/** Whether the admin is logged in (the server still checks every request). */
+export const isEditor = () => sessionActive();

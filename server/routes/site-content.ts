@@ -4,6 +4,7 @@ import { randomUUID } from "crypto";
 import { sqlite } from "../db.js";
 import { requireAuth } from "./auth.js";
 import type { SiteEdit } from "../../shared/site-content.js";
+import { isRealImage } from "../security.js";
 
 /*
  * Website editing ("Edit website" mode in /samu).
@@ -83,7 +84,8 @@ router.post("/media", requireAuth, upload.single("file"), (req, res) => {
     file?: { buffer: Buffer; mimetype: string };
   }).file;
   if (!file) return res.status(400).json({ error: "no file" });
-  if (!/^image\/(jpeg|png|webp|gif)$/.test(file.mimetype))
+  // check the file's real bytes, not just the type the browser claims
+  if (!isRealImage(file.buffer, file.mimetype))
     return res.status(400).json({ error: "only JPEG, PNG, WebP or GIF images" });
   const id = randomUUID();
   sqlite
@@ -98,6 +100,8 @@ router.get("/media/:id", (req, res) => {
     .get(req.params.id) as { mime: string; data: Buffer } | undefined;
   if (!row) return res.status(404).end();
   res.set("Content-Type", row.mime);
+  res.set("X-Content-Type-Options", "nosniff");
+  res.set("Content-Security-Policy", "default-src 'none'; sandbox");
   res.set("Cache-Control", "public, max-age=31536000, immutable");
   res.send(row.data);
 });

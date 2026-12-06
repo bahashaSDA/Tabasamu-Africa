@@ -499,13 +499,22 @@ const uploadsDir = process.env.VERCEL
 if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir, { recursive: true });
 const storage = multer.diskStorage({
   destination: (_req, _file, cb) => cb(null, uploadsDir),
+  // random name + extension decided by us (never the uploader's own)
   filename: (_req, file, cb) =>
-    cb(
-      null,
-      `${Date.now()}-${file.originalname.replace(/[^a-zA-Z0-9.\-]/g, "_")}`,
-    ),
+    cb(null, `${Date.now()}-${randomUUID()}${ALLOWED_UPLOADS[file.mimetype] ?? ".bin"}`),
 });
-const upload = multer({ storage });
+const ALLOWED_UPLOADS: Record<string, string> = {
+  "image/jpeg": ".jpg",
+  "image/png": ".png",
+  "image/webp": ".webp",
+  "image/gif": ".gif",
+};
+const upload = multer({
+  storage,
+  limits: { fileSize: 5 * 1024 * 1024, files: 1 },
+  // images only: never HTML, SVG or scripts that could run on our site
+  fileFilter: (_req, file, cb) => cb(null, file.mimetype in ALLOWED_UPLOADS),
+});
 
 // file upload endpoint
 adminRouter.post("/media/upload", upload.single("file"), (req, res) => {

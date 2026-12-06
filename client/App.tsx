@@ -25,6 +25,7 @@ import ScrollToTop from "./components/ScrollToTop";
 import { detectLowEndDevice } from "./lib/fx";
 import { startSiteContent } from "./lib/site-content";
 import SiteEditor from "./components/SiteEditor";
+import EditedLinks from "./components/EditedLinks";
 
 detectLowEndDevice();
 // Apply the admin's website edits (text, images, links) to every page.
@@ -43,6 +44,7 @@ const App = () => (
       <BrowserRouter>
         <ScrollToTop />
         <SiteEditor />
+        <EditedLinks />
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/about" element={<About />} />
