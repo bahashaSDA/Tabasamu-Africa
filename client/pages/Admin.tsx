@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { ArrowRight, Eye, LogOut, Mail, Users } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { Pencil, RotateCcw } from "lucide-react";
@@ -10,13 +10,6 @@ import {
   sessionActive,
   setSession,
 } from "@/lib/admin-session";
-
-interface TrackedEvent {
-  id: string;
-  type: string;
-  payload: any;
-  ts: number;
-}
 
 const Login: React.FC<{ onLogin: () => void }> = ({ onLogin }) => {
   const [username, setUsername] = useState("");
@@ -124,7 +117,6 @@ const Login: React.FC<{ onLogin: () => void }> = ({ onLogin }) => {
 };
 
 const AdminDashboard: React.FC<{ onLogout: () => void }> = ({ onLogout }) => {
-  const [events, setEvents] = useState<TrackedEvent[]>([]);
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [contacts, setContacts] = useState<any[]>([]);
   const [subscribers, setSubscribers] = useState<any[]>([]);
@@ -168,9 +160,6 @@ const AdminDashboard: React.FC<{ onLogout: () => void }> = ({ onLogout }) => {
 
   const reloadAll = () => {
     const headers = getAuthHeaders();
-    fetch("/api/admin/events", { headers })
-      .then((r) => r.json())
-      .then((d) => setEvents(d.events || []));
     fetch("/api/admin/stats", { headers })
       .then((r) => r.json())
       .then((d) => setCounts(d.counts || {}));
@@ -206,15 +195,11 @@ const AdminDashboard: React.FC<{ onLogout: () => void }> = ({ onLogout }) => {
     es.onmessage = (msg) => {
       try {
         const payload = JSON.parse(msg.data);
-        if (payload?.type === "initial_events") setEvents(payload.data || []);
-        else if (payload?.resource) reloadAll();
-        else setEvents((prev) => [payload, ...prev].slice(0, 500));
+        if (payload?.resource) reloadAll();
       } catch (e) {}
     };
     return () => es.close();
   }, []);
-
-  const total = useMemo(() => events.length, [events]);
 
   const doDelete = async (path: string) => {
     const headers = getAuthHeaders();
@@ -321,7 +306,6 @@ const AdminDashboard: React.FC<{ onLogout: () => void }> = ({ onLogout }) => {
         <div className="flex gap-2 flex-wrap">
           {[
             ["site", "Website edits"],
-            ["events", "Recent Activity"],
             ["contacts", "Contacts"],
             ["newsletter", "Subscribers"],
             ["volunteers", "Volunteers"],
@@ -346,35 +330,6 @@ const AdminDashboard: React.FC<{ onLogout: () => void }> = ({ onLogout }) => {
           </div>
           <div className="p-4">
             {activeTab === "site" && <WebsiteEditsPanel />}
-            {activeTab === "events" && (
-              <div className="max-h-[520px] overflow-auto">
-                <table className="w-full text-sm">
-                  <thead className="bg-charity-neutral-100">
-                    <tr>
-                      <th className="text-left p-3">Time</th>
-                      <th className="text-left p-3">Type</th>
-                      <th className="text-left p-3">Details</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {events.map((e) => (
-                      <tr key={e.id} className="border-b last:border-0">
-                        <td className="p-3 whitespace-nowrap">
-                          {new Date(e.ts).toLocaleString()}
-                        </td>
-                        <td className="p-3 font-medium">{e.type}</td>
-                        <td className="p-3">
-                          <pre className="whitespace-pre-wrap text-xs text-charity-neutral-600">
-                            {JSON.stringify(e.payload, null, 2)}
-                          </pre>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-
             {activeTab === "programs" && (
               <div>
                 <div className="mb-4 flex items-center justify-between">
