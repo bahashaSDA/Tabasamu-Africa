@@ -1,11 +1,12 @@
 // vite.config.ts
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import path from "path";
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), expressPlugin()],
   server: {
+    port: 8080,
     fs: {
       allow: [
         // Allow serving files from the project root
@@ -13,6 +14,8 @@ export default defineConfig({
         // Explicitly allow node_modules from the project root
         path.resolve(__dirname, "../node_modules"),
       ],
+      // never serve secrets or server code to the browser
+      deny: [".env", ".env.*", "*.{crt,pem}", "**/.git/**", "server/**"],
     },
   },
   build: {
@@ -26,3 +29,15 @@ export default defineConfig({
     },
   },
 });
+
+/** In development, run the Express API (/api/*) inside the Vite dev server. */
+function expressPlugin(): Plugin {
+  return {
+    name: "express-plugin",
+    apply: "serve",
+    async configureServer(server) {
+      const { createServer } = await import("./server/index");
+      server.middlewares.use(createServer());
+    },
+  };
+}
