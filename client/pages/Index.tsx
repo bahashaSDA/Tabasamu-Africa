@@ -85,7 +85,7 @@ const Index = () => {
 
   // Homepage carousel: newest photos (public/gallery/2026-12)
   const heroImages = [
-    { src: "/gallery/2026-12/photo_03.jpg", quote: "We value humanity", pos: "object-[center_65%]" },
+    { src: "/gallery/hero_01.jpg", quote: "We value humanity", pos: "object-[center_45%]" },
     { src: "/gallery/2026-12/photo_13.jpg", quote: "Together, we build brighter futures", pos: "object-[center_40%]" },
     { src: "/gallery/2026-12/photo_14.jpg", quote: "Every smile tells a story of hope", pos: "object-[center_30%]" },
     { src: "/gallery/2026-12/photo_07.jpg", quote: "Compassion in action", pos: "object-[center_25%]" },
@@ -197,14 +197,14 @@ const Index = () => {
                   alt="Tabasamu Africa"
                   className={`w-full h-full object-cover ${heroImages[index].pos}`}
                 />
-                <div className="absolute inset-0 bg-black/40" />
+                <div className="absolute inset-0 bg-black/25" />
               </div>
             ))}
           </div>
 
           <div className="relative h-full flex items-center justify-center text-center text-white px-4">
             <div className="max-w-4xl mx-auto">
-              <h1 className="text-4xl md:text-6xl font-bold mb-6 leading-tight">
+              <h1 className="text-4xl md:text-6xl font-bold mb-6 leading-tight [text-shadow:0_2px_12px_rgba(0,0,0,0.6)]">
                 {heroImages[currentSlide].quote}
               </h1>
               <div className="flex justify-center gap-4 mt-8">
